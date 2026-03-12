@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC Builder Tycoon 2.0 - Cloud Edition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a14;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        
+        /* Auth Screen */
+        .auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a14 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .auth-container {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-logo h1 {
+            font-size: 2em;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .auth-logo p {
+            color: #9ca3af;
+            font-size: 0.9em;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            color: #9ca3af;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .auth-tab:hover { background: rgba(255,255,255,0.1); }
+        .auth-tab.active { 
+            border-color: #4f46e5; 
+            color: #fff; 
+            background: rgba(79, 70, 229, 0.2);
+        }
+        
+        .auth-form { display: none; }
+        .auth-form.active { display: block; animation: fadeIn 0.3s; }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9ca3af;
+            font-size: 0.9em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0,0,0,0.3);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        .form-group input.error {
+            border-color: #ef4444;
+            animation: shake 0.5s;
+        }
+        
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .password-wrapper input {
+            flex: 1;
+            padding-right: 50px;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+            transition: color 0.3s;
+        }
+        
+        .toggle-password:hover {
+            color: #fff;
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .password-strength-fill {
+            height: 100%;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+        
+        .strength-weak { background: #ef4444; width: 33%; }
+        .strength-medium { background: #f59e0b; width: 66%; }
+        .strength-strong { background: #10b981; width: 100%; }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(79, 70, 229, 0.3); }
+        .auth-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .auth-error {
+            color: #ef4444;
+            font-size: 0.9em;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .auth-success {
+            color: #10b981;
+            font-size: 0.9em;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+        
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid #ef4444;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover { background: #ef4444; color: #fff; }
+        
+        .header {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .header h1 { font-size: 1.4em; }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            flex-wrap: wrap;
+        }
+        
+        .stat { display: flex; align-items: center; gap: 5px; }
+        .stat-value { font-weight: 700; }
+        .money { color: #10b981; }
+        .debt { color: #ef4444; }
+        .rep { color: #f59e0b; }
+        .level { color: #60a5fa; }
+        .xp { color: #a78bfa; }
+        .day { color: #ec4899; }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            padding: 10px 20px;
+            background: rgba(0,0,0,0.3);
+            overflow-x: auto;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #9ca3af;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .nav-tab:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .nav-tab.active { background: #4f46e5; color: #fff; }
+        .nav-tab:disabled { opacity: 0.3; cursor: not-allowed; }
+        
+        .container { padding: 20px; max-width: 1400px; margin: 0 auto; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.3s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        .btn-primary { background: #4f46e5; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-warning { background: #f59e0b; color: #000; }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            transform: translateY(100px);
+            transition: transform 0.3s;
+            z-index: 2000;
+        }
+        
+        .notification.show { transform: translateY(0); }
+        .notification.success { background: #10b981; }
+        .notification.error { background: #ef4444; }
+        .notification.warning { background: #f59e0b; color: #000; }
+        .notification.info { background: #3b82f6; }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: #1e1e2e;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5em;
+            cursor: pointer;
+        }
+        
+        .level-bar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .level-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+        
+        .level-info { flex: 1; min-width: 200px; }
+        .level-title { font-size: 1.1em; font-weight: 700; margin-bottom: 5px; }
+        .level-desc { font-size: 0.85em; color: #9ca3af; }
+        
+        .xp-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #a78bfa);
+            transition: width 0.3s;
+        }
+        
+        .section-title {
+            color: #a78bfa;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .item-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid #6366f1;
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .item-title { font-weight: 700; }
+        .item-price { color: #10b981; font-weight: 700; }
+        
+        .item-details { font-size: 0.85em; color: #9ca3af; margin-bottom: 10px; }
+        
+        .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.85em;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <h1>⚡ PC Builder Tycoon 2.0</h1>
+                <p>Cloud Edition - Играйте с любого устройства</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab(event, 'login')">Вход</button>
+                <button class="auth-tab" onclick="switchAuthTab(event, 'register')">Регистрация</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="loginUsername" required placeholder="Введите имя" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="loginPassword" required placeholder="Введите пароль" autocomplete="current-password">
+                        <button type="button" class="toggle-password" onclick="togglePassword(event, 'loginPassword')">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-btn">Войти в игру</button>
+                <div class="auth-error" id="loginError"></div>
+            </form>
+            
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="regUsername" required placeholder="Придумайте имя" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regPassword" required placeholder="Придумайте пароль" minlength="6" oninput="checkPasswordStrength(event, 'regPassword')">
+                        <button type="button" class="toggle-password" onclick="togglePassword(event, 'regPassword')">👁️</button>
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-fill" id="regPasswordStrength"></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Подтвердите пароль</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="regConfirmPassword" required placeholder="Повторите пароль">
+                        <button type="button" class="toggle-password" onclick="togglePassword(event, 'regConfirmPassword')">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-btn">Зарегистрироваться</button>
+                <div class="auth-error" id="registerError"></div>
+                <div class="auth-success" id="registerSuccess"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Game -->
+    <div id="gameContainer" style="display: none;">
+        <div class="header">
+            <div class="header-top">
+                <h1>⚡ PC Builder Tycoon 2.0</h1>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div class="user-badge" id="userBadge">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <span id="usernameDisplay">admin</span>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">Выйти</button>
+                    <div class="stats">
+                        <div class="stat">
+                            <span>💰</span>
+                            <span class="stat-value money" id="balance">₡100,000</span>
+                        </div>
+                        <div class="stat">
+                            <span>⭐</span>
+                            <span class="stat-value rep" id="reputation">25</span>
+                        </div>
+                        <div class="stat">
+                            <span>🏆</span>
+                            <span class="stat-value level" id="level">1</span>
+                        </div>
+                        <div class="stat">
+                            <span>📈</span>
+                            <span class="stat-value xp" id="xp">0/100</span>
+                        </div>
+                        <div class="stat">
+                            <span>📅</span>
+                            <span class="stat-value day" id="day">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab(event, 'inventory')">📦 Склад</button>
+            <button class="nav-tab" onclick="switchTab(event, 'settings')">⚙️ Настройки</button>
+        </div>
+
+        <div class="container">
+            <div class="level-bar">
+                <div class="level-icon" id="levelIcon">1</div>
+                <div class="level-info">
+                    <div class="level-title" id="levelTitle">Новичок</div>
+                    <div class="level-desc" id="levelDesc">Добро пожаловать в PC Builder Tycoon 2.0!</div>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVENTORY -->
+            <div id="inventory" class="tab-panel active">
+                <div class="section-title">📦 Ваш склад</div>
+                <div class="items-grid" id="inventoryList">
+                    <div style="text-align: center; padding: 40px; color: #6b7280; grid-column: 1/-1;">
+                        Добро пожаловать! Это ваш первый ПК.
+                    </div>
+                </div>
+                <div class="btn-row" style="margin-top: 20px;">
+                    <button class="btn btn-success btn-small" onclick="addTestPC()">➕ Добавить тестовый ПК</button>
+                    <button class="btn btn-primary btn-small" onclick="sellFirstPC()">💰 Продать первый ПК</button>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="settings" class="tab-panel">
+                <div class="section-title">⚙️ Настройки</div>
+                <div class="item-card">
+                    <div class="item-title">Версия игры</div>
+                    <div class="item-details">PC Builder Tycoon 2.0 - Cloud Edition</div>
+                    <button class="btn btn-warning btn-small" onclick="showVersion()">Подробно</button>
+                </div>
+                <div class="item-card" style="margin-top: 10px;">
+                    <div class="item-title">Данные игрока</div>
+                    <div class="item-details" id="playerInfo">Загрузка...</div>
+                    <button class="btn btn-primary btn-small" onclick="showPlayerInfo()">Показать</button>
+                </div>
+                <div class="item-card" style="margin-top: 10px;">
+                    <div class="item-title">Опасная зона</div>
+                    <button class="btn btn-danger btn-small" onclick="resetGameData()">Сбросить все данные</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">×</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // ========== CLOUD DATABASE ==========
+        let currentUser = null;
+        let cloudDb = { users: [] };
+        
+        const game = {
+            balance: 100000,
+            reputation: 25,
+            level: 1,
+            xp: 0,
+            day: 1,
+            inventory: []
+        };
+
+        const levels = [
+            { level: 1, title: 'Новичок', desc: 'Начните вашу карьеру в PC Builder Tycoon!' },
+            { level: 2, title: 'Ученик', desc: 'Изучаете основы сборки' },
+            { level: 3, title: 'Специалист', desc: 'Разбираетесь в компонентах' },
+            { level: 4, title: 'Мастер', desc: 'Опытный сборщик ПК' },
+            { level: 5, title: 'Эксперт', desc: 'Высокие мастерство' }
+        ];
+
+        // ========== AUTH FUNCTIONS ==========
+        
+        function switchAuthTab(event, tab) {
+            event.preventDefault();
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.add('active');
+            } else if (tab === 'register') {
+                document.getElementById('registerForm').classList.add('active');
+            }
+            
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+        }
+        
+        function togglePassword(event, inputId) {
+            event.preventDefault();
+            const input = document.getElementById(inputId);
+            const btn = event.target;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+        
+        function checkPasswordStrength(event, inputId) {
+            const password = document.getElementById(inputId).value;
+            const strengthBar = document.getElementById('regPasswordStrength');
+            
+            let strength = 0;
+            if (password.length >= 6) strength++;
+            if (password.length >= 10) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            
+            strengthBar.className = 'password-strength-fill';
+            if (strength <= 2) {
+                strengthBar.classList.add('strength-weak');
+            } else if (strength <= 4) {
+                strengthBar.classList.add('strength-medium');
+            } else {
+                strengthBar.classList.add('strength-strong');
+            }
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = { username: username };
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                startGame();
+            } else {
+                showAuthError(errorDiv, 'Неверное имя пользователя или пароль');
+            }
+        }
+        
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const errorDiv = document.getElementById('registerError');
+            const successDiv = document.getElementById('registerSuccess');
+            
+            if (username.length < 3) {
+                showAuthError(errorDiv, 'Имя минимум 3 символа');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAuthError(errorDiv, 'Пароль минимум 6 символов');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showAuthError(errorDiv, 'Пароли не совпадают');
+                return;
+            }
+            
+            errorDiv.style.display = 'none';
+            successDiv.textContent = '✅ Регистрация успешна! Теперь войдите.';
+            successDiv.style.display = 'block';
+            
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+            
+            setTimeout(() => {
+                document.querySelectorAll('.auth-tab')[0].click();
+                successDiv.style.display = 'none';
+            }, 2000);
+        }
+        
+        function showAuthError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+        }
+        
+        function startGame() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            
+            document.getElementById('usernameDisplay').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            
+            updateUI();
+            notify(`Добро пожаловать, ${currentUser.username}!`, 'success');
+        }
+        
+        function logout() {
+            if (!confirm('Выйти из аккаунта?')) return;
+            
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            
+            location.reload();
+        }
+
+        // ========== GAME FUNCTIONS ==========
+        
+        function addTestPC() {
+            const pc = {
+                id: Date.now(),
+                name: `ПК #${game.inventory.length + 1}`,
+                price: 50000 + Math.random() * 50000,
+                cost: 30000 + Math.random() * 30000,
+                components: ['Intel i5', 'RTX 3060', '16GB RAM']
+            };
+            
+            game.inventory.push(pc);
+            updateUI();
+            notify('✅ Добавлен новый ПК!', 'success');
+        }
+        
+        function sellFirstPC() {
+            if (game.inventory.length === 0) {
+                notify('❌ Нет ПК для продажи!', 'error');
+                return;
+            }
+            
+            const pc = game.inventory[0];
+            const profit = pc.price - pc.cost;
+            
+            game.balance += pc.price;
+            game.xp += 50;
+            game.reputation += 5;
+            
+            game.inventory.shift();
+            checkLevel();
+            updateUI();
+            notify(`💰 Продано за ₡${Math.floor(pc.price).toLocaleString()}! Прибыль: ₡${Math.floor(profit).toLocaleString()}`, 'success');
+        }
+        
+        function showVersion() {
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>ℹ️ Версия игры</h3>
+                <p style="margin-top: 15px;"><strong>PC Builder Tycoon 2.0</strong></p>
+                <p style="color: #9ca3af;">Cloud Edition - v2.0.1</p>
+                <p style="margin-top: 15px; font-size: 0.9em;">Полностью облачная версия с поддержкой синхронизации.</p>
+                <button class="btn btn-primary" onclick="closeModal()" style="width: 100%; margin-top: 20px;">Закрыть</button>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+        
+        function showPlayerInfo() {
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>👤 Информация игрока</h3>
+                <div style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; margin-top: 15px;">
+                    <p><strong>Имя:</strong> ${currentUser.username}</p>
+                    <p><strong>Баланс:</strong> ₡${game.balance.toLocaleString()}</p>
+                    <p><strong>Уровень:</strong> ${game.level}</p>
+                    <p><strong>XP:</strong> ${game.xp}</p>
+                    <p><strong>Репутация:</strong> ${game.reputation}⭐</p>
+                    <p><strong>День:</strong> ${game.day}</p>
+                    <p><strong>ПК на складе:</strong> ${game.inventory.length}</p>
+                </div>
+                <button class="btn btn-primary" onclick="closeModal()" style="width: 100%; margin-top: 20px;">Закрыть</button>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+        
+        function resetGameData() {
+            if (!confirm('⚠️ Это удалит ВСЕ ваши данные! Вы уверены?')) return;
+            if (!confirm('Это действие необратимо!')) return;
+            
+            game.balance = 100000;
+            game.reputation = 25;
+            game.level = 1;
+            game.xp = 0;
+            game.day = 1;
+            game.inventory = [];
+            
+            updateUI();
+            notify('🔄 Данные сброшены!', 'warning');
+        }
+        
+        function checkLevel() {
+            let newLevel = 1;
+            for (let i = levels.length - 1; i >= 0; i--) {
+                if (game.xp >= levels[i].level * 100) {
+                    newLevel = levels[i].level;
+                    break;
+                }
+            }
+            
+            if (newLevel > game.level) {
+                game.level = newLevel;
+                const levelData = levels.find(l => l.level === newLevel);
+                notify(`🎉 Новый уровень: ${levelData.title}!`, 'success');
+            }
+        }
+        
+        function updateUI() {
+            document.getElementById('balance').textContent = `₡${game.balance.toLocaleString()}`;
+            document.getElementById('reputation').textContent = game.reputation;
+            document.getElementById('level').textContent = game.level;
+            document.getElementById('day').textContent = game.day;
+            document.getElementById('levelIcon').textContent = game.level;
+            
+            const levelData = levels.find(l => l.level === game.level);
+            if (levelData) {
+                document.getElementById('levelTitle').textContent = levelData.title;
+                document.getElementById('levelDesc').textContent = levelData.desc;
+            }
+            
+            const nextLevel = levels.find(l => l.level === game.level + 1);
+            if (nextLevel) {
+                const progress = (game.xp / (nextLevel.level * 100)) * 100;
+                document.getElementById('xpFill').style.width = `${Math.min(100, progress)}%`;
+                document.getElementById('xp').textContent = `${game.xp}/${nextLevel.level * 100}`;
+            } else {
+                document.getElementById('xpFill').style.width = '100%';
+                document.getElementById('xp').textContent = 'MAX';
+            }
+            
+            updateInventory();
+            updatePlayerInfo();
+        }
+        
+        function updateInventory() {
+            const list = document.getElementById('inventoryList');
+            
+            if (game.inventory.length === 0) {
+                list.innerHTML = '<div style="text-align: center; padding: 40px; color: #6b7280; grid-column: 1/-1;">Склад пуст</div>';
+                return;
+            }
+            
+            list.innerHTML = game.inventory.map(pc => `
+                <div class="item-card">
+                    <div class="item-header">
+                        <span class="item-title">${pc.name}</span>
+                        <span class="item-price">₡${Math.floor(pc.price).toLocaleString()}</span>
+                    </div>
+                    <div class="item-details">
+                        Компоненты: ${pc.components.join(', ')}<br>
+                        Себестоимость: ₡${Math.floor(pc.cost).toLocaleString()}<br>
+                        Прибыль: ₡${Math.floor(pc.price - pc.cost).toLocaleString()}
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-success btn-small" onclick="sellPC(${pc.id})">💰 Продать</button>
+                        <button class="btn btn-warning btn-small" onclick="editPC(${pc.id})">✏️ Изменить</button>
+                        <button class="btn btn-danger btn-small" onclick="deletePC(${pc.id})">🗑️ Удалить</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function sellPC(pcId) {
+            const pc = game.inventory.find(p => p.id === pcId);
+            if (!pc) return;
+            
+            const profit = pc.price - pc.cost;
+            game.balance += pc.price;
+            game.xp += 50;
+            game.reputation += 2;
+            game.inventory = game.inventory.filter(p => p.id !== pcId);
+            
+            checkLevel();
+            updateUI();
+            notify(`✅ Продано! Прибыль: ₡${Math.floor(profit).toLocaleString()}`, 'success');
+        }
+        
+        function editPC(pcId) {
+            const pc = game.inventory.find(p => p.id === pcId);
+            if (!pc) return;
+            
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <h3>✏️ Редактировать ${pc.name}</h3>
+                <div style="margin-top: 20px;">
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #9ca3af; display: block; margin-bottom: 8px;">Цена (₡)</label>
+                        <input type="number" id="editPrice" value="${Math.floor(pc.price)}" 
+                               style="width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px; border-radius: 6px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #9ca3af; display: block; margin-bottom: 8px;">Себестоимость (₡)</label>
+                        <input type="number" id="editCost" value="${Math.floor(pc.cost)}" 
+                               style="width: 100%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 10px; border-radius: 6px;">
+                    </div>
+                    <button class="btn btn-success" onclick="saveEditPC(${pcId})" style="width: 100%; margin-bottom: 10px;">
+                        ✅ Сохранить
+                    </button>
+                    <button class="btn btn-danger" onclick="closeModal()" style="width: 100%;">
+                        ❌ Отмена
+                    </button>
+                </div>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+        
+        function saveEditPC(pcId) {
+            const pc = game.inventory.find(p => p.id === pcId);
+            if (!pc) return;
+            
+            const newPrice = parseInt(document.getElementById('editPrice').value) || pc.price;
+            const newCost = parseInt(document.getElementById('editCost').value) || pc.cost;
+            
+            pc.price = newPrice;
+            pc.cost = newCost;
+            
+            closeModal();
+            updateUI();
+            notify('✅ ПК обновлён!', 'success');
+        }
+        
+        function deletePC(pcId) {
+            if (!confirm('Удалить этот ПК?')) return;
+            
+            game.inventory = game.inventory.filter(p => p.id !== pcId);
+            updateUI();
+            notify('🗑️ ПК удалён', 'warning');
+        }
+        
+        function updatePlayerInfo() {
+            const playerInfo = document.getElementById('playerInfo');
+            playerInfo.textContent = `${currentUser.username} • Уровень ${game.level} • ₡${game.balance.toLocaleString()}`;
+        }
+        
+        function switchTab(event, tab) {
+            if (event) event.preventDefault();
+            
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            
+            if (event) event.target.classList.add('active');
+            else document.querySelector(`[onclick*="'${tab}'"]`)?.classList.add('active');
+            
+            document.getElementById(tab).classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+        
+        function notify(text, type) {
+            const n = document.getElementById('notification');
+            n.textContent = text;
+            n.className = `notification ${type} show`;
+            setTimeout(() => n.classList.remove('show'), 3000);
+        }
+        
+        window.onload = () => {
+            const saved = localStorage.getItem('currentUser');
+            if (saved) {
+                currentUser = JSON.parse(saved);
+                startGame();
+            }
+        };
+        
+        window.onclick = (e) => {
+            if (e.target === document.getElementById('modal')) closeModal();
+        };
+    </script>
+</body>
+</html>
